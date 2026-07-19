@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Agent — Fibabanka Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     FIBABANKA-INSPIRED DESIGN TOKENS
+     Brand: turquoise-teal + deep ink on clean cool neutrals.
+     (Confirm exact values against the official brand guide.)
+     ============================================================ */
+  :root{
+    /* Brand teal */
+    --teal-050:#E7F6F4;  --teal-100:#C9EDEA;  --teal-200:#8FDBD4;
+    --teal-500:#00A99D;  /* primary brand */
+    --teal-600:#00857C;  /* hover / pressed */
+    --teal-700:#0A6B64;
+
+    /* Ink (teal-tinted near-black) */
+    --ink-900:#0E2A2C;   --ink-700:#35494B;   --ink-500:#5E7173;   --ink-300:#93A6A7;
+
+    /* Neutrals */
+    --bg:#F1F5F5;  --surface:#FFFFFF;  --surface-2:#F8FBFB;  --line:#E1EAEA;  --line-2:#EDF2F2;
+
+    /* Semantic (kept distinct from brand to avoid confusion) */
+    --ok:#1E9E6A;   --ok-bg:#E7F5EE;
+    --warn:#C98A00; --warn-bg:#FBF1DA;
+    --bad:#D8463A;  --bad-bg:#FBE9E7;
+
+    /* Provenance highlight */
+    --cite:#FFE39A;  --cite-line:#E9B949;
+
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+    --shadow:0 1px 2px rgba(14,42,44,.04), 0 8px 24px rgba(14,42,44,.06);
+    --shadow-lg:0 12px 40px rgba(14,42,44,.14);
+    --sans:'Inter',system-ui,sans-serif;
+    --disp:'Space Grotesk',var(--sans);
+    --mono:'IBM Plex Mono',monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink-900);line-height:1.5;font-size:14px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ::selection{background:var(--teal-100)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+  /* ---------- App shell ---------- */
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+
+  /* ---------- Sidebar ---------- */
+  .side{background:var(--ink-900);color:#DDE8E8;padding:22px 16px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+  .brand .mark{width:30px;height:30px;border-radius:9px;background:var(--teal-500);display:grid;place-items:center;flex:none}
+  .brand .mark svg{width:17px;height:17px}
+  .brand b{font-family:var(--disp);font-weight:600;font-size:15px;color:#fff;letter-spacing:.2px}
+  .brand span{display:block;font-size:10.5px;color:var(--teal-200);letter-spacing:.4px;text-transform:uppercase;margin-top:1px}
+  .nav-label{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-300);padding:14px 8px 4px}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r-md);color:#C5D4D4;font-weight:500;font-size:13.5px;width:100%;text-align:left;transition:background .15s,color .15s}
+  .nav-item svg{width:18px;height:18px;flex:none;opacity:.85}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item.on{background:var(--teal-500);color:#fff}
+  .nav-item.on svg{opacity:1}
+  .nav-item .count{margin-left:auto;background:var(--bad);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 6px;font-family:var(--disp)}
+  .nav-item.on .count{background:rgba(255,255,255,.22)}
+  .side-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid rgba(255,255,255,.08)}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--teal-600);display:grid;place-items:center;font-weight:600;font-size:12px;color:#fff;flex:none}
+  .side-foot small{display:block;color:var(--ink-300);font-size:11px}
+
+  /* ---------- Main ---------- */
+  .main{padding:26px 34px 60px;max-width:1180px}
+  .topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:24px}
+  .topbar h1{font-family:var(--disp);font-size:26px;font-weight:600;letter-spacing:-.4px}
+  .topbar p{color:var(--ink-500);font-size:13px;margin-top:3px}
+  .crumbs{font-size:12.5px;color:var(--ink-500);margin-bottom:6px}
+  .crumbs b{color:var(--teal-700)}
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--teal-500);color:#fff;font-weight:600;font-size:13px;padding:9px 15px;border-radius:var(--r-md);transition:background .15s,transform .05s}
+  .btn:hover{background:var(--teal-600)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--surface);color:var(--ink-700);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--teal-200);color:var(--teal-700)}
+  .btn svg{width:15px;height:15px}
+
+  .view{display:none;animation:fade .3s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- Dashboard tiles ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow);text-align:left;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;overflow:hidden}
+  .tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--teal-200)}
+  .tile .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px}
+  .tile .ico svg{width:19px;height:19px}
+  .tile.t-sum .ico{background:var(--teal-050);color:var(--teal-600)}
+  .tile.t-act .ico{background:var(--warn-bg);color:var(--warn)}
+  .tile.t-app .ico{background:var(--bad-bg);color:var(--bad)}
+  .tile h3{font-size:13px;font-weight:600;color:var(--ink-700)}
+  .tile .big{font-family:var(--disp);font-size:38px;font-weight:600;line-height:1;margin:8px 0 4px;letter-spacing:-1px}
+  .tile .sub{font-size:12px;color:var(--ink-500)}
+  .tile .go{position:absolute;top:20px;right:20px;color:var(--ink-300);transition:transform .15s,color .15s}
+  .tile:hover .go{color:var(--teal-500);transform:translateX(3px)}
+
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+  .card-h h3{font-family:var(--disp);font-size:15px;font-weight:600}
+  .card-h .link{font-size:12.5px;color:var(--teal-600);font-weight:600}
+  .card-b{padding:16px 18px}
+
+  /* chart */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:10px}
+  .bar{flex:1;background:var(--teal-050);border-radius:6px 6px 0 0;position:relative;transition:background .15s}
+  .bar i{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(var(--teal-500),var(--teal-600));border-radius:6px 6px 0 0;transition:height .6s cubic-bezier(.2,.8,.2,1)}
+  .bar:hover i{background:linear-gradient(var(--teal-600),var(--teal-700))}
+  .bar b{position:absolute;top:-20px;left:0;right:0;text-align:center;font-family:var(--disp);font-size:12px;font-weight:600;color:var(--ink-700)}
+  .chart-x{display:flex;gap:10px;margin-top:8px}
+  .chart-x span{flex:1;text-align:center;font-size:11px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.5px}
+
+  .feed-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .feed-item:last-child{border:none}
+  .feed-item .dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+  .feed-item .dot.ok{background:var(--ok)} .feed-item .dot.warn{background:var(--warn)} .feed-item .dot.info{background:var(--teal-500)}
+  .feed-item p{font-size:13px}
+  .feed-item small{color:var(--ink-500);font-size:11.5px}
+
+  /* ---------- Lists (meetings / history) ---------- */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:15px 18px;display:flex;align-items:center;gap:16px;box-shadow:var(--shadow);transition:border-color .15s,transform .1s;text-align:left;width:100%}
+  .row:hover{border-color:var(--teal-200);transform:translateX(3px)}
+  .row .title{font-weight:600;font-size:14px}
+  .row .meta{font-size:12px;color:var(--ink-500);margin-top:2px}
+  .row .spacer{margin-left:auto}
+  .pill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;letter-spacing:.2px}
+  .pill.live{background:var(--bad-bg);color:var(--bad)}
+  .pill.live::before{content:"";display:inline-block;width:6px;height:6px;background:var(--bad);border-radius:50%;margin-right:5px;vertical-align:middle;animation:pulse 1.4s infinite}
+  .pill.series{background:var(--teal-050);color:var(--teal-700)}
+  .pill.done{background:var(--surface-2);color:var(--ink-500);border:1px solid var(--line)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .row .chev{color:var(--ink-300)}
+  .sub-list{margin:2px 0 6px 14px;padding-left:18px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
+
+  /* ---------- Meeting detail: transcript | summary ---------- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media(max-width:1000px){.split{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.app{grid-template-columns:64px 1fr}.brand b,.brand span,.nav-item span.txt,.nav-label,.side-foot div{display:none}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+  .panel-h{padding:14px 18px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between}
+  .panel-h .t{font-family:var(--disp);font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .panel-h .t svg{width:16px;height:16px;color:var(--teal-600)}
+  .panel-scroll{max-height:560px;overflow-y:auto;padding:8px 6px 8px 0}
+
+  .utt{display:flex;gap:12px;padding:11px 18px;border-radius:var(--r-sm);transition:background .3s;scroll-margin-top:12px}
+  .utt .who{font-family:var(--mono);font-size:11px;color:var(--teal-700);font-weight:500;min-width:78px;flex:none;padding-top:2px}
+  .utt .who small{display:block;color:var(--ink-300);font-weight:400}
+  .utt .said{font-size:13.5px;color:var(--ink-700)}
+  .utt.cited{background:var(--cite);box-shadow:inset 3px 0 0 var(--cite-line)}
+  .utt.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%{background:var(--cite)}40%{background:var(--cite)}100%{background:transparent}}
+  .utt .src-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:var(--warn);background:var(--warn-bg);padding:2px 6px;border-radius:6px;margin-left:8px;vertical-align:middle}
+
+  .sum-b{padding:16px 18px}
+  .sum-b h4{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-500);margin:14px 0 8px}
+  .sum-b h4:first-child{margin-top:0}
+  .meeting-summary-copy{font-size:13.5px;line-height:1.65;color:var(--ink-700);padding:10px 12px;background:var(--teal-050);border-left:3px solid var(--teal-500);border-radius:0 var(--r-sm) var(--r-sm) 0}
+  .sum-b ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .sum-b li{font-size:13.5px;color:var(--ink-700);padding-left:18px;position:relative}
+  .sum-b li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--teal-500)}
+
+  .actions-h{font-family:var(--disp);font-size:14px;font-weight:600;margin:22px 0 12px;display:flex;align-items:center;gap:8px}
+  .actions-h .badge{background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;font-family:var(--sans)}
+
+  .act{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);transition:border-color .15s}
+  .act:hover{border-color:var(--teal-200)}
+  .act-top{display:flex;align-items:center;gap:11px}
+  .act .type-ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
+  .act .type-ico svg{width:17px;height:17px}
+  .type-email .type-ico{background:var(--teal-050);color:var(--teal-600)}
+  .type-cal .type-ico{background:#EAF0FB;color:#3B6FD4}
+  .type-mem .type-ico{background:#F3ECFB;color:#8256C7}
+  .act .a-title{font-weight:600;font-size:13.5px}
+  .act .a-sub{font-size:12px;color:var(--ink-500);margin-top:1px}
+  .cite-btn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--warn);background:var(--warn-bg);border:1px solid transparent;padding:6px 10px;border-radius:20px;transition:all .15s;flex:none}
+  .cite-btn:hover{border-color:var(--cite-line);background:var(--cite)}
+  .cite-btn svg{width:13px;height:13px}
+  .a-preview{font-size:12.5px;color:var(--ink-700);background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:10px 12px;margin-top:11px;white-space:pre-wrap}
+  .conf{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--ink-500)}
+  .conf .track{flex:1;max-width:120px;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+  .conf .fill{height:100%;background:var(--teal-500);border-radius:3px}
+
+  /* ---------- Approval queue ---------- */
+  .queue-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px}
+  .queue-top .note{font-size:12.5px;color:var(--ink-500);max-width:520px}
+  .queue-top .note b{color:var(--teal-700)}
+  .no-all{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink-500);border:1px dashed var(--line);padding:8px 12px;border-radius:var(--r-md);text-decoration:line-through;text-decoration-color:var(--bad)}
+
+  .appcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;transition:opacity .4s,transform .4s,max-height .4s}
+  .appcard.gone{opacity:0;transform:scale(.97);max-height:0!important;margin:0;padding:0;border:0}
+  .appcard-h{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+  .appcard-h .a-title{font-weight:600;font-size:14px}
+  .appcard-h .a-sub{font-size:12px;color:var(--ink-500);margin-top:1px}
+  .appcard-h .status{margin-left:auto;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--warn-bg);color:var(--warn)}
+  .appcard-b{padding:16px 18px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-500);margin-bottom:5px}
+  .field .val{font-size:13.5px;color:var(--ink-900)}
+  .field input,.field textarea{width:100%;font-family:var(--sans);font-size:13.5px;color:var(--ink-900);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;background:var(--surface-2);transition:border-color .15s,background .15s}
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--teal-500);background:#fff;box-shadow:0 0 0 3px var(--teal-050)}
+  .field textarea{min-height:92px;resize:vertical;line-height:1.55}
+  .field[hidden]{display:none}
+  .src-quote{border-left:3px solid var(--cite-line);background:var(--surface-2);padding:9px 13px;border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:12.5px;color:var(--ink-700);font-style:italic}
+  .src-quote small{display:block;font-family:var(--mono);font-style:normal;color:var(--teal-700);margin-bottom:3px}
+  .appcard-f{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line-2);background:var(--surface-2)}
+  .b-app{background:var(--ok);color:#fff;font-weight:600;font-size:13px;padding:9px 18px;border-radius:var(--r-md);display:inline-flex;align-items:center;gap:7px;transition:filter .15s}
+  .b-app:hover{filter:brightness(1.06)}
+  .b-edit{background:var(--surface);color:var(--ink-700);border:1px solid var(--line);font-weight:600;font-size:13px;padding:9px 16px;border-radius:var(--r-md)}
+  .b-edit:hover{border-color:var(--warn);color:var(--warn)}
+  .b-rej{background:var(--surface);color:var(--bad);border:1px solid var(--line);font-weight:600;font-size:13px;padding:9px 16px;border-radius:var(--r-md);margin-left:auto}
+  .b-rej:hover{border-color:var(--bad);background:var(--bad-bg)}
+  .b-app svg,.b-edit svg,.b-rej svg{width:14px;height:14px}
+  .kbd{font-family:var(--mono);font-size:10px;background:rgba(0,0,0,.06);border-radius:4px;padding:1px 5px;margin-left:5px}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--ink-500)}
+  .empty svg{width:46px;height:46px;color:var(--teal-200);margin-bottom:14px}
+  .empty h3{font-family:var(--disp);font-size:18px;color:var(--ink-700);margin-bottom:6px}
+
+  /* Focus mode */
+  .focusbtn{display:inline-flex;align-items:center;gap:7px;background:var(--ink-900);color:#fff;font-weight:600;font-size:12.5px;padding:9px 15px;border-radius:var(--r-md)}
+  .focusbtn:hover{background:var(--teal-700)}
+  .overlay{position:fixed;inset:0;background:rgba(14,42,44,.55);backdrop-filter:blur(3px);display:none;place-items:center;z-index:50;padding:24px}
+  .overlay.on{display:grid;animation:fade .2s}
+  .focus-wrap{width:min(560px,100%);background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--shadow-lg);overflow:hidden}
+  .focus-bar{height:4px;background:var(--line)}
+  .focus-bar i{display:block;height:100%;background:var(--teal-500);transition:width .3s}
+  .focus-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+  .focus-hd small{color:var(--ink-500);font-size:12px}
+  .focus-close{width:30px;height:30px;border-radius:8px;color:var(--ink-500)}
+  .focus-close:hover{background:var(--surface-2)}
+
+  /* toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink-900);color:#fff;padding:12px 18px;border-radius:var(--r-md);font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;z-index:99;opacity:0;transition:transform .3s,opacity .3s;max-width:90vw}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast svg{width:16px;height:16px;color:var(--teal-200);flex:none}
+
+  .banner{display:flex;gap:12px;align-items:flex-start;background:var(--teal-050);border:1px solid var(--teal-100);border-radius:var(--r-md);padding:13px 16px;margin-bottom:20px}
+  .banner svg{width:18px;height:18px;color:var(--teal-600);flex:none;margin-top:1px}
+  .banner p{font-size:12.5px;color:var(--teal-700)}
+  .banner b{color:var(--ink-900)}
+
+  /* ---------- Live upload dialog ---------- */
+  .upload-dialog{width:min(620px,calc(100% - 32px));border:0;border-radius:var(--r-xl);padding:0;color:var(--ink-900);box-shadow:var(--shadow-lg)}
+  .upload-dialog::backdrop{background:rgba(14,42,44,.55);backdrop-filter:blur(3px)}
+  .upload-form{padding:28px;position:relative}
+  .upload-form h2{font-family:var(--disp);font-size:22px;margin-bottom:4px}
+  .upload-form>p{font-size:13px;color:var(--ink-500);margin-bottom:20px}
+  .upload-close{position:absolute;right:18px;top:18px;width:30px;height:30px;border-radius:var(--r-sm);font-size:20px;color:var(--ink-500)}
+  .upload-close:hover{background:var(--surface-2)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-field{display:block;font-size:10.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-500)}
+  .form-field input{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 11px;background:var(--surface-2);font:13px var(--sans);color:var(--ink-900)}
+  .form-field input:focus{outline:none;border-color:var(--teal-500);background:#fff;box-shadow:0 0 0 3px var(--teal-050)}
+  .dropzone{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;margin:16px 0 12px;border:1.5px dashed var(--teal-200);border-radius:var(--r-md);background:var(--teal-050);cursor:pointer}
+  .dropzone input{position:absolute;opacity:0;pointer-events:none}
+  .dropzone svg{width:25px;height:25px;color:var(--teal-600);margin-bottom:8px}
+  .dropzone strong{font-size:13px}.dropzone span{font-size:11.5px;color:var(--ink-500);margin-top:3px}.dropzone small{font-size:11px;color:var(--teal-700);margin-top:8px}
+  .consent{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--ink-700);margin-bottom:15px}
+  .upload-submit{width:100%;justify-content:center}
+  .delete-meeting{width:32px;height:32px;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--bad);flex:none}
+  .delete-meeting:hover{background:var(--bad-bg)}
+  .delete-meeting svg{width:16px;height:16px}
+  .retry-meeting{height:30px;padding:0 10px;border-radius:var(--r-sm);color:var(--teal-700);background:var(--teal-050);font-size:11px;font-weight:700;flex:none}
+  .retry-meeting:hover{background:var(--teal-100)}
+  .loading-state{padding:42px 20px;text-align:center;color:var(--ink-500)}
+  .error-state{padding:18px;border:1px solid var(--bad);background:var(--bad-bg);color:var(--bad);border-radius:var(--r-md)}
+  .word.cited{background:var(--cite);box-shadow:inset 0 -2px var(--cite-line);border-radius:3px}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  @media(max-width:640px){.form-grid{grid-template-columns:1fr}.main{padding:20px 16px 80px}.app{grid-template-columns:56px 1fr}.side{padding:15px 7px}.appcard-f{flex-wrap:wrap}.b-rej{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h10M4 18h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+      <div><b>Mutabakat</b><span>Meeting Agent</span></div>
+    </div>
+
+    <button class="nav-item on" data-view="dash"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="12" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="16" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg><span class="txt">Dashboard</span></button>
+    <button class="nav-item" data-view="meetings"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6a2 2 0 0 1 2-2h9l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 4v5h5" stroke="currentColor" stroke-width="1.8"/></svg><span class="txt">Meetings</span></button>
+    <button class="nav-item" data-view="approvals"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8"/></svg><span class="txt">Approvals</span><span class="count" id="navCount">3</span></button>
+    <button class="nav-item" data-view="history"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4v4h4M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="txt">History</span></button>
+
+    <div class="side-foot">
+      <div class="avatar">EY</div>
+      <div><b style="font-size:12.5px;color:#fff">Elif Yılmaz</b><small>Approver</small></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="view on" id="v-dash">
+      <div class="topbar">
+        <div><h1>Good afternoon</h1><p id="urgencyText">Nothing sends without your approval.</p></div>
+        <button class="btn ghost" id="newMeeting"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>New meeting</button>
+      </div>
+
+      <div class="tiles">
+        <button class="tile t-sum" data-view="meetings">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-3-2V4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h6M9 13h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+          <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Summaries</h3><div class="big" id="summaryCount">0</div><div class="sub">meetings summarised</div>
+        </button>
+        <button class="tile t-act" data-view="meetings">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M13 3L4 14h7l-1 7 9-11h-7l1-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+          <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Suggested actions</h3><div class="big" id="suggestedCount">0</div><div class="sub">drafted by the agent</div>
+        </button>
+        <button class="tile t-app" data-view="approvals">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/></svg></div>
+          <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Awaiting your approval</h3><div class="big" id="dashCount">3</div><div class="sub">emails, invites & memory writes</div>
+        </button>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-h"><h3>Actions per weekday</h3><span class="link">This week</span></div>
+          <div class="card-b">
+            <div class="chart" id="chart"></div>
+            <div class="chart-x"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Recent activity</h3><span class="link">Audit log</span></div>
+          <div class="card-b" id="activityFeed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MEETINGS LIST ===== -->
+    <section class="view" id="v-meetings">
+      <div class="topbar"><div><h1>Meetings</h1><p>Open a series to see every session, or jump straight into a transcript.</p></div><button class="btn" id="newMeetingFromList"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>New meeting</button></div>
+      <div class="list" id="meetingList"></div>
+    </section>
+
+    <!-- ===== MEETING DETAIL ===== -->
+    <section class="view" id="v-detail">
+      <div class="crumbs"><b id="crumbBack" style="cursor:pointer">Meetings</b> / <span id="crumbSeries"></span> / <span id="crumbMeeting"></span></div>
+      <div class="topbar"><div><h1 id="detailTitle"></h1><p id="detailMeta"></p></div><button class="btn ghost" id="toApprovals"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.8"/></svg>Go to approvals</button></div>
+
+      <div class="banner"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><p><b>Trace any suggestion to its source.</b> Click the <em>Show source</em> tag on an action and the exact sentence that triggered it lights up in the transcript on the left.</p></div>
+
+      <div class="split">
+        <div class="panel">
+          <div class="panel-h"><span class="t"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Transcript</span><span style="font-size:11.5px;color:var(--ink-500)" id="transMeta"></span></div>
+          <div class="panel-scroll" id="transcript"></div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-h"><span class="t"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16M4 12h10M4 19h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>Agent summary</span></div>
+            <div class="sum-b" id="summary"></div>
+          </div>
+          <div class="actions-h">Recommended actions <span class="badge" id="actCount"></span></div>
+          <div id="actionRecs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== APPROVALS ===== -->
+    <section class="view" id="v-approvals">
+      <div class="topbar"><div><h1>Approvals</h1><p>Each action is reviewed on its own. Approve, edit, or reject — one at a time.</p></div></div>
+      <div class="queue-top">
+        <p class="note">Every card is one real-world action. <b>Approve</b> fires the tool. <b>Edit</b> lets you rewrite it first. <b>Reject</b> archives it with a reason so the agent learns.</p>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="no-all">No “Approve all”</span>
+          <button class="focusbtn" id="openFocus"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v3M12 16v3M5 12h3M16 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/></svg>Focus mode</button>
+        </div>
+      </div>
+      <div id="approvalQueue"></div>
+      <div class="empty" id="queueEmpty" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/></svg>
+        <h3>Queue clear</h3><p>Every action has been handled. New suggestions will land here as meetings wrap up.</p>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY ===== -->
+    <section class="view" id="v-history">
+      <div class="topbar"><div><h1>History</h1><p>Past summaries, threaded by series so context carries into the next session.</p></div></div>
+      <div class="list" id="historyList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- NEW MEETING UPLOAD -->
+<dialog class="upload-dialog" id="uploadDialog">
+  <form class="upload-form" id="uploadForm">
+    <button class="upload-close" id="closeUpload" type="button" aria-label="Close">×</button>
+    <h2>Add a meeting</h2>
+    <p>Upload the voice recording, or import an existing text transcript directly.</p>
+    <div class="form-grid">
+      <label class="form-field">Meeting title<input name="title" required maxlength="200" placeholder="Q3 Credit Review"></label>
+      <label class="form-field">Series<input name="series" placeholder="Quarterly Credit Review"></label>
+      <label class="form-field">Meeting date<input name="meeting_date" type="date" required></label>
+      <label class="form-field">Participants<input name="participants" placeholder="Ayşe Demir, Burak Yılmaz"></label>
+    </div>
+    <label class="dropzone">
+      <input id="sourceFile" name="file" type="file" accept="audio/*,.txt,.md,.vtt,.srt" required>
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>Choose a meeting recording</strong><span>MP3, WAV, M4A, MP4, WEBM, OGG, FLAC or AAC</span>
+      <small id="fileName">TXT, MD, VTT and SRT go directly to the transcript.</small>
+    </label>
+    <label class="consent"><input name="consent" type="checkbox" required><span>I confirm that participants consented to processing this recording or transcript.</span></label>
+    <button class="btn upload-submit" type="submit">Create and analyze meeting</button>
+  </form>
+</dialog>
+
+<!-- FOCUS MODE OVERLAY -->
+<div class="overlay" id="focusOverlay">
+  <div class="focus-wrap">
+    <div class="focus-bar"><i id="focusBar" style="width:0%"></i></div>
+    <div class="focus-hd"><small id="focusProgress"></small><button class="focus-close" id="closeFocus"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div id="focusBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toastMsg"></span></div>
+
+<script type="application/x-prototype-disabled">
+/* ============================================================
+   DATA MODEL
+   Action lifecycle:  suggested -> approved (tool fires) | rejected (archived)
+   Every action carries `srcId` = the transcript line that grounds it.
+   ============================================================ */
+const ICONS = {
+  email:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.7"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  mem:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3a4 4 0 0 0-4 4 3 3 0 0 0-1 5.8V17a3 3 0 0 0 6 0M12 3a4 4 0 0 1 4 4 3 3 0 0 1 1 5.8V17a3 3 0 0 1-6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
+};
+const typeClass = {email:'type-email',cal:'type-cal',mem:'type-mem'};
+
+const meeting = {
+  id:'m1', series:'Q3 Credit Review', title:'Q3 Credit Review — 18 Jul', date:'18 Jul 2026, 10:00', dur:'42 min', speakers:3,
+  transcript:[
+    {id:'t1', who:'Elif Y.', role:'Chair', t:'00:04', text:'Let’s start with the SME portfolio. Default rates ticked up half a point last quarter.'},
+    {id:'t2', who:'Kaan D.', role:'Risk', t:'02:31', text:'Agreed. I think we need to send the updated risk memo to the credit committee before Friday so they can review ahead of the vote.'},
+    {id:'t3', who:'Selin A.', role:'Product', t:'05:10', text:'On the retail side, provisioning looks stable. No concerns from my end this cycle.'},
+    {id:'t4', who:'Elif Y.', role:'Chair', t:'07:45', text:'Good. Kaan, can you also book a 30-minute follow-up with the treasury team next week to align on funding assumptions?'},
+    {id:'t5', who:'Kaan D.', role:'Risk', t:'08:20', text:'Will do. Tuesday afternoon works if they’re free.'},
+    {id:'t6', who:'Selin A.', role:'Product', t:'11:02', text:'One thing worth remembering for next quarter: the new IFRS staging rule kicks in, so our provisioning model needs re-validation.'},
+    {id:'t7', who:'Elif Y.', role:'Chair', t:'13:30', text:'Noted. Let’s capture that so we don’t lose it before Q4 planning. That’s everything — thanks all.'}
+  ],
+  summary:{
+    decisions:['SME default rate rose 0.5pt QoQ; flagged for committee attention.','Retail provisioning stable — no action needed this cycle.'],
+    actions:['Risk memo to go to credit committee before Friday.','Treasury follow-up to be scheduled for next Tuesday PM.','IFRS staging change to be remembered for Q4 re-validation.']
+  }
+};
+
+// The approval queue (shared across dashboard tile, sidebar tab, meeting detail)
+let queue = [
+  { id:'a1', type:'email', title:'Send risk memo to credit committee', sub:'To: credit-committee@fibabanka · from Q3 Credit Review', srcId:'t2',
+    conf:0.92,
+    fields:[
+      {k:'To', key:'to', v:'credit-committee@fibabanka.com'},
+      {k:'Subject', key:'subject', v:'Updated SME risk memo — review before Friday vote'},
+      {k:'Message', key:'body', long:true, v:'Dear committee,\n\nFollowing today’s Q3 review, please find the updated SME risk memo attached. Default rates rose 0.5pt QoQ. Kindly review ahead of Friday’s vote.\n\nBest,\nElif'}
+    ]},
+  { id:'a2', type:'cal', title:'Schedule treasury follow-up', sub:'30 min · next Tuesday · from Q3 Credit Review', srcId:'t4',
+    conf:0.85,
+    fields:[
+      {k:'Title', key:'title', v:'Q3 Credit ↔ Treasury: funding assumptions'},
+      {k:'When', key:'when', v:'Tue 22 Jul 2026, 14:00–14:30'},
+      {k:'Guests', key:'guests', v:'kaan.d@fibabanka.com, treasury-team@fibabanka.com'}
+    ]},
+  { id:'a3', type:'mem', title:'Remember: IFRS staging re-validation', sub:'Saves to series memory · resurfaces in Q4 planning', srcId:'t6',
+    conf:0.78,
+    fields:[
+      {k:'Note to remember', key:'note', long:true, v:'New IFRS staging rule takes effect next quarter — provisioning model requires re-validation before Q4 planning.'},
+      {k:'Will resurface in', key:'scope', v:'Q3 Credit Review series · Q4 planning meetings'}
+    ]}
+];
+
+const seriesData = [
+  { name:'Q3 Credit Review', live:true, meetings:[
+    {label:'Q3 Credit Review_18Jul', date:'18 Jul 2026', live:true},
+    {label:'Q3 Credit Review_11Jul', date:'11 Jul 2026'},
+    {label:'Q3 Credit Review_04Jul', date:'04 Jul 2026'} ]},
+  { name:'Weekly Treasury Sync', meetings:[
+    {label:'Weekly Treasury Sync_17Jul', date:'17 Jul 2026'},
+    {label:'Weekly Treasury Sync_10Jul', date:'10 Jul 2026'} ]},
+  { name:'Product & Risk Standup', meetings:[
+    {label:'Product & Risk Standup_16Jul', date:'16 Jul 2026'} ]}
+];
+
+/* ============================================================ RENDER ============================================================ */
+function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;}
+
+// nav
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+function go(v){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('on',n.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('on'));
+  const map={dash:'v-dash',meetings:'v-meetings',approvals:'v-approvals',history:'v-history',detail:'v-detail'};
+  document.getElementById(map[v]).classList.add('on');
+  window.scrollTo({top:0});
+}
+document.getElementById('toApprovals').addEventListener('click',()=>go('approvals'));
+document.getElementById('crumbBack').addEventListener('click',()=>go('meetings'));
+
+// chart
+const chartData=[4,7,3,8,5];
+const chart=document.getElementById('chart');
+chartData.forEach(v=>{const b=el(`<div class="bar"><b>${v}</b><i style="height:0%"></i></div>`);chart.appendChild(b);
+  requestAnimationFrame(()=>setTimeout(()=>b.querySelector('i').style.height=(v/8*100)+'%',80));});
+
+// meetings list
+function renderSeriesList(target){
+  const wrap=document.getElementById(target);wrap.innerHTML='';
+  seriesData.forEach((s,i)=>{
+    const row=el(`<button class="row"><div><div class="title">${s.name}</div><div class="meta">${s.meetings.length} sessions in this series</div></div>
+      <div class="spacer"></div>${s.live?'<span class="pill live">Live series</span>':'<span class="pill series">Series</span>'}
+      <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`);
+    const sub=el(`<div class="sub-list" hidden></div>`);
+    s.meetings.forEach((m,j)=>{
+      const openable = (i===0 && j===0); // first session wired to full detail
+      const mrow=el(`<button class="row" style="box-shadow:none"><div><div class="title" style="font-size:13px;font-family:var(--mono);font-weight:500">${m.label}</div><div class="meta">${m.date}</div></div>
+        <div class="spacer"></div>${m.live?'<span class="pill live">Ongoing</span>':'<span class="pill done">Summarised</span>'}
+        <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`);
+      mrow.addEventListener('click',e=>{e.stopPropagation(); openable ? openDetail() : toast('Demo: only the top session is wired to a full transcript');});
+      sub.appendChild(mrow);
+    });
+    row.addEventListener('click',()=>{sub.hidden=!sub.hidden; row.querySelector('.chev').style.transform=sub.hidden?'':'rotate(90deg)';});
+    wrap.appendChild(row);wrap.appendChild(sub);
+  });
+}
+renderSeriesList('meetingList');
+renderSeriesList('historyList');
+
+// meeting detail
+function openDetail(){
+  go('detail');
+  document.getElementById('detailTitle').textContent=meeting.title;
+  document.getElementById('detailMeta').textContent=`${meeting.date} · ${meeting.dur} · ${meeting.speakers} speakers`;
+  document.getElementById('crumbSeries').textContent=meeting.series;
+  document.getElementById('crumbMeeting').textContent='18 Jul';
+  document.getElementById('transMeta').textContent=`${meeting.transcript.length} turns`;
+
+  // transcript, tagging lines that produced an action
+  const tr=document.getElementById('transcript');tr.innerHTML='';
+  const cited=new Set(queue.map(a=>a.srcId));
+  meeting.transcript.forEach(u=>{
+    const tag=cited.has(u.id)?`<span class="src-tag">⚡ action</span>`:'';
+    tr.appendChild(el(`<div class="utt" id="utt-${u.id}"><div class="who">${u.who}<small>${u.role} · ${u.t}</small></div><div class="said">${u.text}${tag}</div></div>`));
+  });
+
+  // summary
+  const sm=document.getElementById('summary');
+  sm.innerHTML=`<h4>Decisions & discussion</h4><ul>${meeting.summary.decisions.map(d=>`<li>${d}</li>`).join('')}</ul>
+                <h4>Action items</h4><ul>${meeting.summary.actions.map(d=>`<li>${d}</li>`).join('')}</ul>`;
+
+  // action recommendations (mirror the pending queue for this meeting)
+  const ar=document.getElementById('actionRecs');ar.innerHTML='';
+  const pend=queue;
+  document.getElementById('actCount').textContent=pend.length+' pending';
+  pend.forEach(a=>{
+    const c=el(`<div class="act ${typeClass[a.type]}">
+      <div class="act-top">
+        <div class="type-ico">${ICONS[a.type]}</div>
+        <div><div class="a-title">${a.title}</div><div class="a-sub">${a.sub}</div></div>
+        <button class="cite-btn" data-src="${a.srcId}"><svg viewBox="0 0 24 24" fill="none"><path d="M15 4l5 5M4 20l5-1L20 8l-4-4L5 15l-1 5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Show source</button>
+      </div>
+      <div class="conf"><span>Model confidence</span><div class="track"><div class="fill" style="width:${a.conf*100}%"></div></div><b style="color:var(--ink-700)">${Math.round(a.conf*100)}%</b></div>
+    </div>`);
+    c.querySelector('.cite-btn').addEventListener('click',()=>highlightSource(a.srcId));
+    ar.appendChild(c);
+  });
+}
+
+function highlightSource(id){
+  document.querySelectorAll('.utt.cited,.utt.flash').forEach(u=>u.classList.remove('cited','flash'));
+  const u=document.getElementById('utt-'+id);
+  if(!u)return;
+  u.classList.add('cited','flash');
+  u.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>u.classList.remove('flash'),1600);
+}
+
+/* ============================================================ APPROVAL QUEUE ============================================================ */
+function renderQueue(){
+  const q=document.getElementById('approvalQueue');q.innerHTML='';
+  const pending=queue.filter(a=>!a.done);
+  document.getElementById('queueEmpty').style.display=pending.length?'none':'block';
+  document.getElementById('openFocus').style.display=pending.length?'':'none';
+
+  pending.forEach(a=>{
+    const src=meeting.transcript.find(t=>t.id===a.srcId);
+    const card=el(`<div class="appcard" id="card-${a.id}">
+      <div class="appcard-h">
+        <div class="type-ico ${typeClass[a.type]}" style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center">${ICONS[a.type]}</div>
+        <div><div class="a-title">${a.title}</div><div class="a-sub">${a.sub}</div></div>
+        <span class="status">Awaiting approval</span>
+      </div>
+      <div class="appcard-b">
+        <div class="field"><label>Why the agent suggested this</label>
+          <div class="src-quote"><small>${src.who} · ${src.t}</small>“${src.text}”</div></div>
+        ${a.fields.map((f,i)=>`
+          <div class="field">
+            <label>${f.k}</label>
+            <div class="val" data-role="val-${i}">${f.v.replace(/\n/g,'<br>')}</div>
+            ${f.long
+              ? `<textarea data-role="edit-${i}" hidden>${f.v}</textarea>`
+              : `<input data-role="edit-${i}" value="${f.v.replace(/"/g,'&quot;')}" hidden>`}
+          </div>`).join('')}
+      </div>
+      <div class="appcard-f">
+        <button class="b-app"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Approve<span class="kbd">A</span></button>
+        <button class="b-edit"><svg viewBox="0 0 24 24" fill="none"><path d="M15 4l5 5M4 20l5-1L20 8l-4-4L5 15l-1 5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Edit<span class="kbd">E</span></button>
+        <button class="b-rej"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Reject<span class="kbd">R</span></button>
+      </div>
+    </div>`);
+    const btns=card.querySelectorAll('.appcard-f button');
+    btns[0].addEventListener('click',()=>approve(a.id));
+    btns[1].addEventListener('click',()=>toggleEdit(card,btns[1]));
+    btns[2].addEventListener('click',()=>reject(a.id));
+    q.appendChild(card);
+  });
+  updateCounts();
+}
+function toggleEdit(card,btn){
+  const editing=btn.dataset.on==='1';
+  card.querySelectorAll('[data-role^="val-"]').forEach(v=>v.hidden=!editing);
+  card.querySelectorAll('[data-role^="edit-"]').forEach(e=>e.hidden=editing);
+  if(editing){ // saving
+    card.querySelectorAll('[data-role^="edit-"]').forEach((e,i)=>{card.querySelector(`[data-role="val-${i}"]`).innerHTML=e.value.replace(/\n/g,'<br>');});
+    btn.dataset.on='0';btn.innerHTML=btn.innerHTML.replace('Save changes','Edit');
+    card.querySelector('.status').textContent='Edited — needs approval';card.querySelector('.status').style.background='var(--teal-050)';card.querySelector('.status').style.color='var(--teal-700)';
+    toast('Changes saved. You’re now the author — approve to send.');
+  } else {
+    btn.dataset.on='1';btn.innerHTML=btn.innerHTML.replace('Edit','Save changes');
+  }
+}
+function approve(id){
+  const card=document.getElementById('card-'+id);const a=queue.find(x=>x.id===id);
+  card.classList.add('gone');a.done='approved';
+  const verb={email:'Email sent',cal:'Invite sent',mem:'Saved to memory'}[a.type];
+  toast(verb+' · tool call fired');
+  setTimeout(()=>{card.remove();afterQueueChange();},400);
+}
+function reject(id){
+  const card=document.getElementById('card-'+id);const a=queue.find(x=>x.id===id);
+  card.classList.add('gone');a.done='rejected';
+  toast('Rejected & archived — the agent will learn from this');
+  setTimeout(()=>{card.remove();afterQueueChange();},400);
+}
+function afterQueueChange(){
+  if(!queue.some(a=>!a.done)) document.getElementById('queueEmpty').style.display='block';
+  document.getElementById('openFocus').style.display=queue.some(a=>!a.done)?'':'none';
+  updateCounts();
+}
+function updateCounts(){
+  const n=queue.filter(a=>!a.done).length;
+  document.getElementById('navCount').textContent=n;
+  document.getElementById('dashCount').textContent=n;
+  document.getElementById('navCount').style.display=n?'grid':'none';
+}
+
+/* ============================================================ FOCUS MODE (one card at a time, keyboard-driven) ============================================================ */
+let focusIdx=0;
+const overlay=document.getElementById('focusOverlay');
+document.getElementById('openFocus').addEventListener('click',()=>{focusIdx=0;overlay.classList.add('on');renderFocus();});
+document.getElementById('closeFocus').addEventListener('click',closeFocus);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeFocus();});
+function closeFocus(){overlay.classList.remove('on');}
+function pendingList(){return queue.filter(a=>!a.done);}
+function renderFocus(){
+  const list=pendingList();
+  if(!list.length){closeFocus();renderQueue();return;}
+  if(focusIdx>=list.length)focusIdx=list.length-1;
+  const a=list[focusIdx];const src=meeting.transcript.find(t=>t.id===a.srcId);
+  document.getElementById('focusProgress').textContent=`Reviewing ${focusIdx+1} of ${list.length} · one at a time`;
+  document.getElementById('focusBar').style.width=((focusIdx)/list.length*100)+'%';
+  document.getElementById('focusBody').innerHTML=`
+    <div class="appcard-h" style="border:none">
+      <div class="type-ico ${typeClass[a.type]}" style="width:38px;height:38px;border-radius:10px;display:grid;place-items:center">${ICONS[a.type]}</div>
+      <div><div class="a-title">${a.title}</div><div class="a-sub">${a.sub}</div></div>
+    </div>
+    <div class="appcard-b" style="padding-top:0">
+      <div class="field"><label>Source</label><div class="src-quote"><small>${src.who} · ${src.t}</small>“${src.text}”</div></div>
+      ${a.fields.map(f=>`<div class="field"><label>${f.k}</label><div class="val">${f.v.replace(/\n/g,'<br>')}</div></div>`).join('')}
+    </div>
+    <div class="appcard-f">
+      <button class="b-app" id="fApp"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Approve<span class="kbd">A</span></button>
+      <button class="b-edit" id="fEdit"><svg viewBox="0 0 24 24" fill="none"><path d="M15 4l5 5M4 20l5-1L20 8l-4-4L5 15l-1 5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Edit<span class="kbd">E</span></button>
+      <button class="b-rej" id="fRej"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Reject<span class="kbd">R</span></button>
+    </div>`;
+  document.getElementById('fApp').onclick=()=>{approve(a.id);stepFocus();};
+  document.getElementById('fRej').onclick=()=>{reject(a.id);stepFocus();};
+  document.getElementById('fEdit').onclick=()=>{closeFocus();go('approvals');toast('Edit inline on the card to keep full context');};
+}
+function stepFocus(){setTimeout(()=>{renderFocus();renderQueue();},150);}
+document.addEventListener('keydown',e=>{
+  if(!overlay.classList.contains('on'))return;
+  const list=pendingList();if(!list.length)return;const a=list[focusIdx];
+  if(e.key==='a'||e.key==='A'){approve(a.id);stepFocus();}
+  if(e.key==='r'||e.key==='R'){reject(a.id);stepFocus();}
+  if(e.key==='e'||e.key==='E'){document.getElementById('fEdit').click();}
+  if(e.key==='Escape')closeFocus();
+});
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* init */
+renderQueue();
+</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

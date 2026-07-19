@@ -1,0 +1,9 @@
+.env
+data/
+.venv/
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+static/FibaMeet/.thumbnail
+static/FibaMeet/uploads/

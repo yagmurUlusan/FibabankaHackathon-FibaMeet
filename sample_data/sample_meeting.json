@@ -1,0 +1,67 @@
+{
+  "segments": [
+    {
+      "start": 2054.0, "end": 2061.5, "speaker": "SPEAKER_00",
+      "text": "Arkadaşlar, ürün lansmanını Mart sonuna erteliyoruz, karar bu şekilde.",
+      "words": [
+        {"word": "Arkadaşlar,", "start": 2054.0, "end": 2054.6, "score": 0.95, "speaker": "SPEAKER_00"},
+        {"word": "ürün", "start": 2054.7, "end": 2055.0, "score": 0.97, "speaker": "SPEAKER_00"},
+        {"word": "lansmanı", "start": 2055.1, "end": 2055.7, "score": 0.93, "speaker": "SPEAKER_00"},
+        {"word": "Mart", "start": 2055.9, "end": 2056.2, "score": 0.96, "speaker": "SPEAKER_00"},
+        {"word": "sonuna", "start": 2056.3, "end": 2056.8, "score": 0.94, "speaker": "SPEAKER_00"},
+        {"word": "erteliyoruz,", "start": 2056.9, "end": 2057.8, "score": 0.92, "speaker": "SPEAKER_00"},
+        {"word": "karar", "start": 2058.4, "end": 2058.9, "score": 0.95, "speaker": "SPEAKER_00"},
+        {"word": "bu", "start": 2059.0, "end": 2059.2, "score": 0.98, "speaker": "SPEAKER_00"},
+        {"word": "şekilde.", "start": 2059.3, "end": 2060.0, "score": 0.94, "speaker": "SPEAKER_00"}
+      ]
+    },
+    {
+      "start": 2058.0, "end": 2082.0, "speaker": "SPEAKER_01",
+      "text": "O zaman revize risk raporunu Cuma'ya kadar Burak hazırlayacak.",
+      "words": [
+        {"word": "O", "start": 2058.0, "end": 2058.1, "score": 0.97, "speaker": "SPEAKER_01"},
+        {"word": "zaman", "start": 2058.2, "end": 2058.6, "score": 0.96, "speaker": "SPEAKER_01"},
+        {"word": "revize", "start": 2058.8, "end": 2059.3, "score": 0.91, "speaker": "SPEAKER_01"},
+        {"word": "risk", "start": 2059.4, "end": 2059.8, "score": 0.95, "speaker": "SPEAKER_01"},
+        {"word": "raporunu", "start": 2059.9, "end": 2060.6, "score": 0.93, "speaker": "SPEAKER_01"},
+        {"word": "Cuma'ya", "start": 2060.8, "end": 2061.4, "score": 0.88, "speaker": "SPEAKER_01"},
+        {"word": "kadar", "start": 2061.5, "end": 2061.9, "score": 0.96, "speaker": "SPEAKER_01"},
+        {"word": "Burak", "start": 2062.1, "end": 2062.6, "score": 0.90, "speaker": "SPEAKER_01"},
+        {"word": "hazırlayacak.", "start": 2062.7, "end": 2063.8, "score": 0.92, "speaker": "SPEAKER_01"}
+      ]
+    },
+    {
+      "start": 2085.0, "end": 2093.0, "speaker": "SPEAKER_02",
+      "text": "Ben de müşteriye bilgilendirme maili taslağını yarın çıkarayım, Ayşe olarak ben alıyorum.",
+      "words": [
+        {"word": "Ben", "start": 2085.0, "end": 2085.3, "score": 0.97, "speaker": "SPEAKER_02"},
+        {"word": "de", "start": 2085.4, "end": 2085.5, "score": 0.98, "speaker": "SPEAKER_02"},
+        {"word": "müşteriye", "start": 2085.6, "end": 2086.3, "score": 0.92, "speaker": "SPEAKER_02"},
+        {"word": "bilgilendirme", "start": 2086.4, "end": 2087.3, "score": 0.90, "speaker": "SPEAKER_02"},
+        {"word": "maili", "start": 2087.4, "end": 2087.8, "score": 0.89, "speaker": "SPEAKER_02"},
+        {"word": "taslağını", "start": 2087.9, "end": 2088.6, "score": 0.91, "speaker": "SPEAKER_02"},
+        {"word": "yarın", "start": 2088.7, "end": 2089.1, "score": 0.95, "speaker": "SPEAKER_02"},
+        {"word": "çıkarayım,", "start": 2089.2, "end": 2090.0, "score": 0.93, "speaker": "SPEAKER_02"},
+        {"word": "Ayşe", "start": 2090.4, "end": 2090.8, "score": 0.87, "speaker": "SPEAKER_02"},
+        {"word": "olarak", "start": 2090.9, "end": 2091.3, "score": 0.96, "speaker": "SPEAKER_02"},
+        {"word": "ben", "start": 2091.4, "end": 2091.6, "score": 0.97, "speaker": "SPEAKER_02"},
+        {"word": "alıyorum.", "start": 2091.7, "end": 2092.4, "score": 0.94, "speaker": "SPEAKER_02"}
+      ]
+    },
+    {
+      "start": 2095.0, "end": 2099.0, "speaker": "SPEAKER_00",
+      "text": "Tamamdır, 2014. yılından beri en büyük revizyon bu olacak.",
+      "words": [
+        {"word": "Tamamdır,", "start": 2095.0, "end": 2095.6, "score": 0.95, "speaker": "SPEAKER_00"},
+        {"word": "2014.", "speaker": "SPEAKER_00"},
+        {"word": "yılından", "start": 2096.4, "end": 2097.0, "score": 0.93, "speaker": "SPEAKER_00"},
+        {"word": "beri", "start": 2097.1, "end": 2097.4, "score": 0.96, "speaker": "SPEAKER_00"},
+        {"word": "en", "start": 2097.5, "end": 2097.6, "score": 0.98, "speaker": "SPEAKER_00"},
+        {"word": "büyük", "start": 2097.7, "end": 2098.1, "score": 0.95, "speaker": "SPEAKER_00"},
+        {"word": "revizyon", "start": 2098.2, "end": 2098.8, "score": 0.92, "speaker": "SPEAKER_00"},
+        {"word": "bu", "start": 2098.9, "end": 2099.0, "score": 0.97, "speaker": "SPEAKER_00"},
+        {"word": "olacak.", "start": 2099.1, "end": 2099.6, "score": 0.94, "speaker": "SPEAKER_00"}
+      ]
+    }
+  ]
+}
